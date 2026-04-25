@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kvíz – Všeobecné správne konanie</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+    background-attachment: fixed;
+    color: #e2e8f0;
+    min-height: 100vh;
+    padding: 30px 20px;
+  }
+
+  /* ── INTRO SCREEN ── */
+  #intro-screen {
+    max-width: 680px;
+    margin: 0 auto;
+    animation: fadeIn 0.6s ease;
+  }
+
+  .intro-logo {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+  .intro-logo .icon {
+    font-size: 4rem;
+    display: block;
+    margin-bottom: 12px;
+    filter: drop-shadow(0 0 24px #7c3aed88);
+  }
+  .intro-logo h1 {
+    font-size: 1.9rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #a78bfa, #60a5fa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 6px;
+  }
+  .intro-logo p {
+    color: #94a3b8;
+    font-size: 0.92rem;
+    font-weight: 400;
+  }
+
+  .intro-card {
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 28px;
+    padding: 36px;
+    margin-bottom: 24px;
+  }
+
+  .intro-card h2 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #a78bfa;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .rules-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .rules-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 0.92rem;
+    color: #cbd5e1;
+    line-height: 1.6;
+  }
+  .rules-list li .rule-icon {
+    font-size: 1.1rem;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .divider {
+    height: 1px;
+    background: rgba(255,255,255,0.08);
+    margin: 22px 0;
+  }
+
+  .count-label {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #a78bfa;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .count-options {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .count-btn {
+    flex: 1;
+    min-width: 120px;
+    padding: 20px 16px;
+    border-radius: 20px;
+    border: 2px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.04);
+    color: #e2e8f0;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.25s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .count-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, #7c3aed, #3b82f6);
+    opacity: 0;
+    transition: opacity 0.25s;
+    border-radius: 18px;
+  }
+  .count-btn:hover::before, .count-btn.selected::before { opacity: 1; }
+  .count-btn:hover, .count-btn.selected { border-color: transparent; transform: translateY(-2px); box-shadow: 0 8px 30px #7c3aed44; }
+
+  .count-btn .cb-num {
+    font-size: 1.8rem;
+    font-weight: 800;
+    position: relative;
+    z-index: 1;
+    display: block;
+  }
+  .count-btn .cb-label {
+    font-size: 0.78rem;
+    color: #94a3b8;
+    position: relative;
+    z-index: 1;
+    display: block;
+    margin-top: 4px;
+    transition: color 0.2s;
+  }
+  .count-btn.selected .cb-label,
+  .count-btn:hover .cb-label { color: #e2e8f0; }
+
+  .btn-start {
+    width: 100%;
+    padding: 18px;
+    border: none;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #7c3aed, #3b82f6);
+    color: #fff;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.25s;
+    letter-spacing: 0.3px;
+    box-shadow: 0 8px 32px #7c3aed44;
+    margin-top: 8px;
+  }
+  .btn-start:hover { transform: translateY(-2px); box-shadow: 0 12px 40px #7c3aed66; }
+  .btn-start:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  /* ── QUIZ SCREEN ── */
+  #quiz-screen { display: none; max-width: 720px; margin: 0 auto; animation: fadeIn 0.5s ease; }
+
+  /* Progress */
+  .progress-wrap { margin-bottom: 24px; }
+  .progress-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .progress-label { font-size: 0.82rem; color: #64748b; font-weight: 500; }
+  .score-pills {
+    display: flex;
+    gap: 10px;
+  }
+  .pill {
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .pill-correct { background: rgba(74,222,128,0.15); color: #4ade80; border: 1px solid rgba(74,222,128,0.3); }
+  .pill-wrong   { background: rgba(248,113,113,0.15); color: #f87171; border: 1px solid rgba(248,113,113,0.3); }
+
+  .progress-bar-bg {
+    background: rgba(255,255,255,0.07);
+    border-radius: 999px;
+    height: 6px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 6px;
+    background: linear-gradient(90deg, #7c3aed, #3b82f6);
+    border-radius: 999px;
+    transition: width 0.5s cubic-bezier(.4,0,.2,1);
+    width: 0%;
+  }
+
+  /* Card */
+  .card {
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 28px;
+    padding: 36px;
+    transition: border-color 0.4s ease, box-shadow 0.4s ease;
+  }
+  .card.answered-correct {
+    border-color: rgba(74,222,128,0.5);
+    box-shadow: 0 0 40px rgba(74,222,128,0.1);
+  }
+  .card.answered-wrong {
+    border-color: rgba(248,113,113,0.5);
+    box-shadow: 0 0 40px rgba(248,113,113,0.1);
+  }
+
+  .question-number {
+    font-size: 0.75rem;
+    color: #64748b;
+    margin-bottom: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .question-text {
+    font-size: 1.08rem;
+    font-weight: 600;
+    color: #f1f5f9;
+    margin-bottom: 26px;
+    line-height: 1.6;
+  }
+
+  .options { display: flex; flex-direction: column; gap: 12px; }
+
+  .option-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: rgba(255,255,255,0.04);
+    border: 1.5px solid rgba(255,255,255,0.09);
+    border-radius: 16px;
+    padding: 16px 18px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    user-select: none;
+  }
+  .option-label:hover {
+    border-color: rgba(124,58,237,0.5);
+    background: rgba(124,58,237,0.08);
+    transform: translateX(3px);
+  }
+
+  .option-label input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    accent-color: #7c3aed;
+    cursor: pointer;
+    flex-shrink: 0;
+    margin-top: 1px;
+    border-radius: 6px;
+  }
+
+  .option-letter {
+    font-weight: 700;
+    color: #a78bfa;
+    font-size: 0.95rem;
+    flex-shrink: 0;
+    min-width: 20px;
+  }
+  .option-text { font-size: 0.94rem; line-height: 1.55; color: #cbd5e1; }
+
+  /* Revealed states */
+  .option-label.correct-answer {
+    border-color: rgba(74,222,128,0.6);
+    background: rgba(74,222,128,0.08);
+  }
+  .option-label.wrong-selected {
+    border-color: rgba(248,113,113,0.6);
+    background: rgba(248,113,113,0.08);
+  }
+  .option-label.missed-answer {
+    border-color: rgba(250,204,21,0.6);
+    background: rgba(250,204,21,0.07);
+  }
+  .option-label.correct-answer .option-letter,
+  .option-label.correct-answer .option-text { color: #4ade80; }
+  .option-label.wrong-selected .option-letter,
+  .option-label.wrong-selected .option-text { color: #f87171; }
+  .option-label.missed-answer .option-letter,
+  .option-label.missed-answer .option-text  { color: #facc15; }
+
+  /* Feedback */
+  .feedback {
+    margin-top: 18px;
+    padding: 12px 18px;
+    border-radius: 14px;
+    font-size: 0.88rem;
+    font-weight: 500;
+    display: none;
+    line-height: 1.5;
+  }
+  .feedback.correct { background: rgba(74,222,128,0.1); color: #4ade80; border: 1px solid rgba(74,222,128,0.25); }
+  .feedback.wrong   { background: rgba(248,113,113,0.1); color: #f87171; border: 1px solid rgba(248,113,113,0.25); }
+
+  /* Confirm button */
+  .btn-confirm {
+    display: block;
+    width: 100%;
+    margin-top: 22px;
+    padding: 15px;
+    background: linear-gradient(135deg, #7c3aed, #3b82f6);
+    color: #fff;
+    border: none;
+    border-radius: 16px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.25s;
+    box-shadow: 0 4px 20px #7c3aed33;
+    letter-spacing: 0.3px;
+  }
+  .btn-confirm:hover { transform: translateY(-2px); box-shadow: 0 8px 28px #7c3aed55; }
+  .btn-confirm:disabled { opacity: 0.35; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  /* ── RESULTS SCREEN ── */
+  #results-screen {
+    display: none;
+    max-width: 620px;
+    margin: 0 auto;
+    text-align: center;
+    animation: fadeIn 0.6s ease;
+  }
+
+  .results-card {
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 32px;
+    padding: 48px 40px;
+  }
+
+  .results-circle {
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 28px auto;
+    position: relative;
+  }
+  .results-circle-inner {
+    width: 118px;
+    height: 118px;
+    border-radius: 50%;
+    background: #0f0c29;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 1;
+  }
+  .results-pct    { font-size: 2.2rem; font-weight: 800; }
+  .results-pct-lbl { font-size: 0.7rem; color: #64748b; margin-top: 2px; }
+
+  .results-title {
+    font-size: 1.7rem;
+    font-weight: 800;
+    color: #f1f5f9;
+    margin-bottom: 8px;
+  }
+  .results-subtitle {
+    color: #94a3b8;
+    margin-bottom: 28px;
+    font-size: 0.95rem;
+  }
+
+  .grade-badge {
+    display: inline-block;
+    padding: 8px 26px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    margin-bottom: 30px;
+  }
+
+  .results-stats {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+  }
+  .stat-box {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 18px;
+    padding: 16px 24px;
+    min-width: 110px;
+    flex: 1;
+  }
+  .stat-box .s-label { font-size: 0.75rem; color: #64748b; margin-bottom: 4px; font-weight: 500; }
+  .stat-box .s-value { font-size: 1.7rem; font-weight: 800; }
+  .s-correct .s-value { color: #4ade80; }
+  .s-wrong   .s-value { color: #f87171; }
+  .s-total   .s-value { color: #a78bfa; }
+
+  .results-actions { display: flex; flex-direction: column; gap: 12px; }
+  .btn-action {
+    padding: 15px 24px;
+    border: none;
+    border-radius: 16px;
+    font-size: 0.97rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.25s;
+    letter-spacing: 0.3px;
+  }
+  .btn-action:hover { transform: translateY(-2px); }
+  .btn-retry-all   {
+    background: linear-gradient(135deg, #7c3aed, #3b82f6);
+    color: #fff;
+    box-shadow: 0 4px 20px #7c3aed33;
+  }
+  .btn-retry-all:hover { box-shadow: 0 8px 28px #7c3aed55; }
+  .btn-retry-wrong {
+    background: rgba(251,146,60,0.15);
+    color: #fb923c;
+    border: 1.5px solid rgba(251,146,60,0.35);
+  }
+  .btn-retry-wrong:hover { background: rgba(251,146,60,0.22); }
+  .btn-retry-wrong:disabled { opacity: 0.3; cursor: not-allowed; transform: none; }
+  .btn-home {
+    background: rgba(255,255,255,0.05);
+    color: #94a3b8;
+    border: 1.5px solid rgba(255,255,255,0.1);
+  }
+  .btn-home:hover { background: rgba(255,255,255,0.09); color: #e2e8f0; }
+
+  .wrong-hint {
+    font-size: 0.78rem;
+    color: #475569;
+    margin-top: 8px;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 520px) {
+    .card, .intro-card, .results-card { padding: 24px 18px; }
+    h1 { font-size: 1.5rem; }
+    .count-btn .cb-num { font-size: 1.4rem; }
+    .results-stats { gap: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════
+     INTRO SCREEN
+════════════════════════════════════ -->
+<div id="intro-screen">
+  <div class="intro-logo">
+    <span class="icon">⚖️</span>
+    <h1>Správne konanie</h1>
+    <p>Kvíz zo všeobecného správneho práva procesného</p>
+  </div>
+
+  <div class="intro-card">
+    <h2>📖 Ako funguje kvíz?</h2>
+    <ul class="rules-list">
+      <li>
+        <span class="rule-icon">☑️</span>
+        <span>Každá otázka má <strong>dve tvrdenia – a) a b)</strong>. Označ checkboxom všetky, ktoré sú podľa teba <strong>pravdivé</strong>.</span>
+      </li>
+      <li>
+        <span class="rule-icon">🔢</span>
+        <span>Správna môže byť <strong>žiadna, jedna alebo obe</strong> možnosti – nie je to vždy jedna správna odpoveď!</span>
+      </li>
+      <li>
+        <span class="rule-icon">✅</span>
+        <span>Po kliknutí na <strong>„Potvrdiť odpoveď"</strong> uvidíš okamžitú spätnú väzbu s vysvetlením.</span>
+      </li>
+      <li>
+        <span class="rule-icon">🟢</span>
+        <span><strong>Zelená</strong> = správne označené &nbsp;|&nbsp; <strong>Červená</strong> = nesprávne označené &nbsp;|&nbsp; <strong>Žltá</strong> = malo byť označené</span>
+      </li>
+      <li>
+        <span class="rule-icon">🔀</span>
+        <span>Otázky sa zobrazujú v <strong>náhodnom poradí</strong> pri každom spustení.</span>
+      </li>
+      <li>
+        <span class="rule-icon">🔁</span>
+        <span>Po skončení môžeš <strong>opakovať celý test</strong> alebo iba <strong>chybné otázky</strong>.</span>
+      </li>
+    </ul>
+
+    <div class="divider"></div>
+
+    <div class="count-label">📋 Koľko otázok chceš zodpovedať?</div>
+    <div class="count-options">
+      <button class="count-btn" data-count="20" onclick="selectCount(this)">
+        <span class="cb-num">20</span>
+        <span class="cb-label">Rýchly test</span>
+      </button>
+      <button class="count-btn" data-count="80" onclick="selectCount(this)">
+        <span class="cb-num">80</span>
+        <span class="cb-label">Stredný test</span>
+      </button>
+      <button class="count-btn" data-count="117" onclick="selectCount(this)">
+        <span class="cb-num">117</span>
+        <span class="cb-label">Celý test</span>
+      </button>
+    </div>
+  </div>
+
+  <button class="btn-start" id="btn-start" onclick="beginQuiz()" disabled>
+    Vybrať počet otázok ↑
+  </button>
+</div>
+
+<!-- ════════════════════════════════════
+     QUIZ SCREEN
+════════════════════════════════════ -->
+<div id="quiz-screen">
+  <div class="progress-wrap">
+    <div class="progress-top">
+      <span class="progress-label" id="progress-text">Otázka 1 z ?</span>
+      <div class="score-pills">
+        <span class="pill pill-correct" id="pill-correct">✅ 0</span>
+        <span class="pill pill-wrong"   id="pill-wrong">❌ 0</span>
+      </div>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progress-bar"></div>
+    </div>
+  </div>
+
+  <div id="question-container"></div>
+</div>
+
+<!-- ════════════════════════════════════
+     RESULTS SCREEN
+════════════════════════════════════ -->
+<div id="results-screen">
+  <div class="results-card">
+    <div class="results-circle" id="results-circle">
+      <div class="results-circle-inner">
+        <div class="results-pct" id="results-pct-val">0%</div>
+        <div class="results-pct-lbl">úspešnosť</div>
+      </div>
+    </div>
+
+    <div class="results-title">Test dokončený!</div>
+    <div class="results-subtitle" id="results-subtitle"></div>
+    <div id="grade-badge-wrap"></div>
+
+    <div class="results-stats">
+      <div class="stat-box s-correct"><div class="s-label">✅ Správne</div><div class="s-value" id="r-correct">0</div></div>
+      <div class="stat-box s-wrong">  <div class="s-label">❌ Chybné</div> <div class="s-value" id="r-wrong">0</div></div>
+      <div class="stat-box s-total">  <div class="s-label">📋 Celkom</div> <div class="s-value" id="r-total">0</div></div>
+    </div>
+
+    <div class="results-actions">
+      <button class="btn-action btn-retry-all"   onclick="retryAll()">🔄 Opakovať rovnaký počet otázok</button>
+      <button class="btn-action btn-retry-wrong" id="btn-retry-wrong" onclick="retryWrong()">⚠️ Opakovať iba chybné otázky</button>
+      <button class="btn-action btn-home"        onclick="goHome()">🏠 Späť na úvod</button>
+    </div>
+    <p class="wrong-hint" id="wrong-hint"></p>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+// VŠETKY OTÁZKY
+// ─────────────────────────────────────────────
+const ALL_QUESTIONS = [
+  { id:1,  q:"Správne právo procesné upravuje pravidlá postupu",
+    a:"správneho súdu, účastníkov konania a ďalších osôb v správnom súdnictve.", ca:false,
+    b:"súdu, strán sporu a osôb zúčastnených na konaní pri prejednávaní a rozhodovaní sporov.", cb:false },
+  { id:2,  q:"Správne právo procesné upravuje",
+    a:"úlohy a ciele verejnej správy a v spojitosti s tým upravuje aj hmotné práva FO/PO.", ca:false,
+    b:"postup správnych orgánov pri príprave, vydávaní a uskutočňovaní aktov verejnej správy.", cb:true },
+  { id:3,  q:"Správne právo organizačné",
+    a:"dáva odpoveď na otázku \"kto\" je kompetentný vykonávať verejnú správu.", ca:true,
+    b:"dáva odpoveď na otázku \"ako\" procesne uplatniť hmotné práva FO/PO.", cb:false },
+  { id:4,  q:"Prepojenosť správneho práva procesného a občianskeho práva hmotného sa spája napr.",
+    a:"s vecno-právnym účinkom prevodu vlastníckeho práva k nehnuteľnostiam.", ca:false,
+    b:"so zánikom vlastníckeho práva v dôsledku vyvlastnenia.", cb:true },
+  { id:5,  q:"Vzťah ústavného práva k správnemu právu procesnému je daný",
+    a:"vymedzením podstaty zásady legality v čl. 2 ods. 2 Ústavy SR.", ca:true,
+    b:"ústavným oprávnením ministerstiev vydávať normatívne správne akty.", cb:false },
+  { id:6,  q:"Správny proces tvorí",
+    a:"v širšom slova zmysle aj riadiaci správny proces a normatívny správny proces.", ca:true,
+    b:"v užšom slova zmysle iba normatívny správny proces.", cb:false },
+  { id:7,  q:"Aplikačný správny proces",
+    a:"možno synonymicky označiť ako správne konanie.", ca:true,
+    b:"má interné účinky.", cb:false },
+  { id:8,  q:"Pre riadiaci správny proces platí, že",
+    a:"má externé účinky.", ca:false,
+    b:"jeho finálnou formou činnosti sú normatívne správne akty.", cb:false },
+  { id:9,  q:"Individuálny správny akt",
+    a:"je finálnou formou činnosti aplikačného správneho procesu.", ca:true,
+    b:"zakladá, mení, ruší alebo deklaruje práva a povinnosti konkrétnych subjektov.", cb:true },
+  { id:10, q:"Správny proces v najužšom chápaní zahŕňa procesy",
+    a:"normotvorné externé.", ca:false,
+    b:"aplikačné externé.", cb:true },
+  { id:11, q:"Medzi riadiace procesy radíme procesy",
+    a:"normotvorné interné.", ca:true,
+    b:"aplikačné interné.", cb:true },
+  { id:12, q:"Výsledkom aplikačného procesu môže byť",
+    a:"individuálny správny akt.", ca:true,
+    b:"administratívnoprávna zmluva.", cb:true },
+  { id:13, q:"Výsledkom aplikačného procesu môže byť",
+    a:"individuálny služobný pokyn.", ca:false,
+    b:"normatívny správny akt.", cb:false },
+  { id:14, q:"Všeobecné správne konanie je upravené v",
+    a:"daňovom poriadku.", ca:false,
+    b:"správnom poriadku.", cb:true },
+  { id:15, q:"Aplikácia správneho poriadku na postup orgánu VSP pri vybavovaní sťažností je",
+    a:"vylúčená.", ca:true,
+    b:"výlučná.", cb:false },
+  { id:16, q:"Správne konanie je zásadne",
+    a:"neverejné.", ca:true,
+    b:"verejné.", cb:false },
+  { id:17, q:"Koncentračná zásada sa uplatní",
+    a:"vo všeobecnom správnom konaní.", ca:false,
+    b:"vo vyvlastňovacom konaní.", cb:true },
+  { id:18, q:"Predpokladom účastníctva je",
+    a:"spôsobilosť byť účastníkom konania.", ca:true,
+    b:"procesná spôsobilosť.", cb:false },
+  { id:19, q:"Účastníkom konania je",
+    a:"prokurátor.", ca:false,
+    b:"svedok, znalec, tlmočník.", cb:false },
+  { id:20, q:"Všeobecné procesné inštitúty podľa správneho poriadku",
+    a:"sú uplatniteľné len v 1. stupňovom konaní.", ca:false,
+    b:"sa týkajú iba postupu správneho orgánu voči účastníkom konania.", cb:false },
+  { id:21, q:"O podaní v správnom konaní platí, že",
+    a:"ide o každý procesný úkon, ktorý uskutoční osoba voči správnemu orgánu.", ca:true,
+    b:"sa posudzuje z hľadiska jeho formy.", cb:false },
+  { id:22, q:"Podľa správneho poriadku patrí medzi formálne náležitosti podania uvedenie",
+    a:"kto ho podáva, akej veci sa týka a čo sa navrhuje.", ca:true,
+    b:"aj správneho orgánu, ktorému je podanie určené.", cb:false },
+  { id:23, q:"Podľa správneho poriadku nemožno podanie uskutočniť",
+    a:"ústne do zápisnice.", ca:false,
+    b:"písomne v listinnej alebo elektronickej podobe.", cb:false },
+  { id:24, q:"O kvalifikovanom podaní v správnom konaní platí, že",
+    a:"vyvoláva procesné účinky až keď je doručené príslušnému správnemu orgánu.", ca:true,
+    b:"správny orgán je povinný sa ním kvalifikovane zaoberať a rozhodnúť o ňom.", cb:true },
+  { id:25, q:"Zastupovanie účastníka konania je procesný inštitút prostredníctvom, ktorého sa odstraňuje nedostatok v",
+    a:"spôsobilosti účastníka konania mať práva a povinnosti v správnom konaní.", ca:false,
+    b:"spôsobilosti na právne úkony účastníka konania v správnom konaní.", cb:true },
+  { id:26, q:"Na základe splnomocnenia môže účastníka konania v správnom konaní zastupovať",
+    a:"iba advokát.", ca:false,
+    b:"advokát alebo aj iná osoba, ktorá má spôsobilosť na právne úkony.", cb:true },
+  { id:27, q:"Správny orgán ustanoví opatrovníka na zastupovanie aj účastníkovi konania",
+    a:"ktorého pobyt nie je známy.", ca:true,
+    b:"ktorému sa nepodarilo doručiť na známu adresu v cudzine a neustanovil si zástupcu.", cb:true },
+  { id:28, q:"Podľa správneho poriadku pre doručovanie do vlastných rúk platí, že",
+    a:"sa pri ňom využíva inštitút náhradného doručovania.", ca:false,
+    b:"sa uplatňuje iba vo vzťahu k fyzickým osobám.", cb:false },
+  { id:29, q:"Ak nie je adresátom správny orgán, podľa zákona o E-GOV sa zásielka do vlastných rúk považuje za doručenú",
+    a:"najneskôr uplynutím 15 dní odo dňa nasledujúceho po dni uloženia elektronickej správy.", ca:false,
+    b:"dňom uloženia elektronickej správy.", cb:true },
+  { id:30, q:"Pre doručovanie verejnou vyhláškou platí, že",
+    a:"súčasťou jeho výkonu je vyvesenie oznámenia po dobu 30 dní na úradnej tabuli.", ca:true,
+    b:"sa uplatní aj vtedy, ak účastníci konania nie sú správnemu orgánu známi.", cb:true },
+  { id:31, q:"Dôvodom na vylúčenie zamestnanca správneho orgánu nie je",
+    a:"pochybnosť o jeho nepredpojatosti.", ca:false,
+    b:"skutočnosť, že sa zúčastňoval na konaní v rámci iného stupňa.", cb:true },
+  { id:32, q:"Ak účastník konania namietne predpojatosť zamestnanca správneho orgánu",
+    a:"tak o nej bude rozhodovať správny orgán, ktorému sa dôvody vylúčenia oznamovali.", ca:false,
+    b:"tak príslušný správny orgán o vybavení vydá rozhodnutie, proti ktorému sa možno odvolať.", cb:false },
+  { id:33, q:"Inštitút vylúčenia zamestnanca správneho orgánu",
+    a:"sa môže uplatniť aj vo vzťahu k vylúčeniu starostu obce z rozhodovania v správnom konaní.", ca:true,
+    b:"je nástrojom na zabezpečenie nestrannosti rozhodovania správneho orgánu.", cb:true },
+  { id:34, q:"Podľa správneho poriadku sa zápisnica",
+    a:"spisuje o každom procesnom úkone v správnom konaní.", ca:false,
+    b:"je súkromnou listinou.", cb:false },
+  { id:35, q:"Právo nazerať do spisov podľa správneho poriadku",
+    a:"má aj iná osoba ako účastník konania, ak preukáže, že má na veci právny záujem.", ca:true,
+    b:"zahŕňa aj právo oprávnenej osoby robiť si kópie vlastným zariadením.", cb:false },
+  { id:36, q:"Lehoty podľa správneho poriadku delíme na",
+    a:"zákonné a určené správnym orgánom.", ca:true,
+    b:"hmotnoprávne a procesnoprávne.", cb:false },
+  { id:37, q:"O lehotách podľa správneho poriadku platí, že",
+    a:"sa do nich nezapočítava deň, keď došlo ku skutočnosti určujúcej začiatok lehoty.", ca:true,
+    b:"sa považujú za zachované, iba ak sa posledný deň lehoty podanie podá na správnom orgáne.", cb:false },
+  { id:38, q:"Medzi podmienky odpustenia zmeškania lehôt podľa správneho poriadku patrí aj",
+    a:"existencia závažného dôvodu zmeškania a urobenie zmeškaného úkonu.", ca:true,
+    b:"požiadanie o odpustenie zmeškanej lehoty účastníkom konania v subjektívnej lehote 30 dní.", cb:false },
+  { id:39, q:"O trovách správneho konania platí, že",
+    a:"správny orgán prizná náhradu trov účastníkom podľa ich pomeru úspechu vo veci.", ca:false,
+    b:"každý z účastníkov si hradí trovy konania sám, ak zákon neustanovuje inak.", cb:false },
+  { id:40, q:"Ustanovenia správneho poriadku, ktoré sa týkajú prvostupňového konania, sa vzťahujú aj na",
+    a:"konanie o preskúmaní rozhodnutia.", ca:true,
+    b:"konanie o výkone rozhodnutia.", cb:true },
+  { id:41, q:"Správne konanie môže začať",
+    a:"ex offo alebo na návrh.", ca:true,
+    b:"aj oboma uvedenými spôsobmi.", cb:false },
+  { id:42, q:"Ak sa správne konanie začína ex offo, takéto konanie je začaté dňom, kedy",
+    a:"návrh dôjde správnemu orgánu.", ca:false,
+    b:"návrh dôjde príslušnému správnemu orgánu.", cb:false },
+  { id:43, q:"Medzi procesné inštitúty slúžiace na zabezpečenie priebehu a účelu správneho konania patria",
+    a:"poriadkové opatrenia.", ca:true,
+    b:"dokazovanie.", cb:false },
+  { id:44, q:"Formou priameho vynútenia povinnosti sú / je",
+    a:"poriadkové opatrenia.", ca:false,
+    b:"predvedenie.", cb:true },
+  { id:45, q:"Predvolať možno",
+    a:"len účastníka a svedka.", ca:false,
+    b:"kohokoľvek, koho osobná účasť je nevyhnutná.", cb:true },
+  { id:46, q:"Predviesť možno",
+    a:"len účastníka a svedka.", ca:true,
+    b:"kohokoľvek, koho osobná účasť je nevyhnutná.", cb:false },
+  { id:47, q:"Ak bol účastník raz predvolaný",
+    a:"možno mu uložiť poriadkovú pokutu.", ca:false,
+    b:"možno ho predviesť.", cb:false },
+  { id:48, q:"Podstatou predbežného opatrenia môže byť",
+    a:"stabilizácia pomerov medzi účastníkmi.", ca:true,
+    b:"zabezpečenie prítomnosti určitej osoby.", cb:false },
+  { id:49, q:"Dožiadaný správny orgán môže",
+    a:"vydať rozhodnutie.", ca:false,
+    b:"vykonať konkrétny úkon na účely správneho konania.", cb:true },
+  { id:50, q:"Účastník konania môže",
+    a:"navrhovať, prípadne aj obstarávať dôkazné prostriedky.", ca:true,
+    b:"aj vykonávať dôkazné prostriedky.", cb:false },
+  { id:51, q:"Medzi dôkazné prostriedky radíme",
+    a:"čestné vyhlásenia.", ca:false,
+    b:"SMSky, maily.", cb:true },
+  { id:52, q:"Svedok musí byť",
+    a:"schopný vnímať určité javy / predmety + reprodukovať ich.", ca:true,
+    b:"plne spôsobilý na právne úkony.", cb:false },
+  { id:53, q:"Znalcom v konkrétnom konaní môže byť",
+    a:"zapísaný znalecký ústav alebo zapísaná znalecká organizácia.", ca:true,
+    b:"aj nezapísaný odborník.", cb:true },
+  { id:54, q:"Predmetom ohliadky môže byť",
+    a:"nehnuteľnosť.", ca:true,
+    b:"aj listina.", cb:true },
+  { id:55, q:"Ak sa v konaní vyskytne trvalo neodstrániteľná prekážka, konanie musí byť",
+    a:"prerušené.", ca:false,
+    b:"zastavené.", cb:true },
+  { id:56, q:"Správne konanie môže skončiť",
+    a:"vydaním rozhodnutia v merite veci / schválením zmieru.", ca:true,
+    b:"jeho zastavením.", cb:true },
+  { id:57, q:"Meritórnym rozhodnutím je",
+    a:"stavebné povolenie.", ca:true,
+    b:"rozhodnutie o vylúčení zamestnanca správneho orgánu.", cb:false },
+  { id:58, q:"Lehoty na rozhodnutie",
+    a:"štandardná lehota je 45 dní.", ca:false,
+    b:"vo zvlášť zložitých prípadoch správny orgán rozhodne do 90 dní.", cb:false },
+  { id:59, q:"Za nečinnosť správneho orgánu sa považuje, ak správny orgán",
+    a:"nevydá rozhodnutie.", ca:true,
+    b:"na základe našej infožiadosti nám neposkytne informácie.", cb:false },
+  { id:60, q:"Odvolanie a rozklad sú",
+    a:"riadne opravné prostriedky.", ca:true,
+    b:"mimoriadne opravné prostriedky.", cb:false },
+  { id:61, q:"Riadne opravné prostriedky",
+    a:"v prípade ich uplatnenia riadne a včas má účastník konania na prieskum právny nárok.", ca:true,
+    b:"smerujú proti nepravoplatným rozhodnutiam správnych orgánov.", cb:true },
+  { id:62, q:"Medzi mimoriadne opravné prostriedky proti rozhodnutiu správneho orgánu patrí",
+    a:"odvolanie, obnova konania a protest prokurátora.", ca:false,
+    b:"rozklad, preskúmanie rozhodnutia mimo odvolacieho konania, protest prokurátora.", cb:false },
+  { id:63, q:"V odvolacom konaní podľa správneho poriadku sa uplatňuje",
+    a:"apelačný princíp.", ca:true,
+    b:"kasačný princíp.", cb:false },
+  { id:64, q:"Aktívne procesne legitimovaným na podanie odvolania podľa správneho poriadku je",
+    a:"iba účastník konania a jeho zástupca.", ca:false,
+    b:"aj zúčastnená osoba.", cb:true },
+  { id:65, q:"Odvolanie v správnom konaní",
+    a:"je možné podať iba proti taxatívne vymedzeným rozhodnutiam.", ca:false,
+    b:"je možné podať zásadne proti každému rozhodnutiu.", cb:true },
+  { id:66, q:"Odvolanie v správnom konaní nemožno podať",
+    a:"proti rozhodnutiu o prerušení konania.", ca:true,
+    b:"aj ak sa účastník konania dobrovoľne a výslovne vzdal práva podať odvolanie.", cb:true },
+  { id:67, q:"Odvolanie, podľa správneho poriadku,",
+    a:"sa podáva na odvolací orgán.", ca:false,
+    b:"je potrebné podať v odvolacej lehote 15 dní odo dňa vydania rozhodnutia.", cb:false },
+  { id:68, q:"Inštitút autoremedúry znamená, že",
+    a:"odvolanie má odkladný účinok.", ca:false,
+    b:"o odvolaní bude zásadne rozhodovať odvolací orgán.", cb:false },
+  { id:69, q:"Odvolací orgán",
+    a:"preskúmava napadnuté rozhodnutie v celom rozsahu.", ca:true,
+    b:"nemôže napadnuté rozhodnutie zrušiť a vrátiť prvostupňovému orgánu.", cb:false },
+  { id:70, q:"Obnova konania",
+    a:"môže začať iba na návrh účastníka konania.", ca:false,
+    b:"prebieha v dvoch fázach.", cb:true },
+  { id:71, q:"Medzi podmienky povolenia alebo nariadenia obnovy konania nepatrí",
+    a:"existencia niektorého z dôvodov na obnovu konania.", ca:false,
+    b:"podanie návrhu/povolenie obnovy v zákonnej subjektívnej a objektívnej lehote.", cb:false },
+  { id:72, q:"Medzi podmienky povolenia alebo nariadenia obnovy konania patrí",
+    a:"aj neexistencia zákonných dôvodov neprípustnosti obnovy konania.", ca:true,
+    b:"existencia nepravoplatného rozhodnutia.", cb:false },
+  { id:73, q:"Obnovu konania povoľuje alebo nariaďuje",
+    a:"vždy iba druhostupňový orgán.", ca:false,
+    b:"vždy iba prvostupňový orgán.", cb:false },
+  { id:74, q:"Preskúmanie rozhodnutia mimo odvolacieho konania",
+    a:"sa začína aj na základe dispozičnej zásady.", ca:false,
+    b:"je potrebné začať najneskôr do troch rokov od právoplatnosti rozhodnutia.", cb:true },
+  { id:75, q:"Preskúmanie rozhodnutia mimo odvolacieho konania",
+    a:"uskutočňuje zásadne orgán, ktorý napadnuté rozhodnutie vydal.", ca:false,
+    b:"je zamerané na preskúmanie právnych vád rozhodnutia.", cb:false },
+  { id:76, q:"Konanie o proteste prokurátora",
+    a:"je upravené v správnom poriadku.", ca:false,
+    b:"sa začína na návrh účastníka konania.", cb:false },
+  { id:77, q:"Protest prokurátora",
+    a:"nemá zásadne suspenzívny účinok.", ca:true,
+    b:"sa podáva aj pre skutkové vady rozhodnutia.", cb:false },
+  { id:78, q:"V konaní o proteste je účastníkom konania",
+    a:"aj správny orgán, ktorý napadnuté rozhodnutie vydal.", ca:true,
+    b:"zásadne ten, kto bol alebo mal byť účastníkom pôvodného administratívneho konania.", cb:false },
+  { id:79, q:"Zákonná úprava správneho súdnictva je obsiahnutá v",
+    a:"Občianskom súdnom poriadku (OSP).", ca:false,
+    b:"Správnom súdnom poriadku (SSP).", cb:true },
+  { id:80, q:"Správnym súdnictvom rozumieme",
+    a:"súdnu kontrolu zákonnosti správnych aktov.", ca:true,
+    b:"preskúmavanie správnych aktov správnymi orgánmi.", cb:false },
+  { id:81, q:"Správne súdy skúmajú",
+    a:"vhodnosť rozhodnutia.", ca:false,
+    b:"správnosť rozhodnutia.", cb:false },
+  { id:82, q:"Konanie pred správnym súdom sa riadi",
+    a:"princípmi uvedenými v Správnom súdnom poriadku.", ca:true,
+    b:"aj princípmi, na ktorých spočíva Civilný sporový poriadok.", cb:true },
+  { id:83, q:"Správny súdny poriadok upravuje",
+    a:"všeobecnú správnu žalobu.", ca:true,
+    b:"aj žalobu vo veciach správneho trestania.", cb:true },
+  { id:84, q:"Na konanie a rozhodovanie v správnom súdnictve sú vecne príslušné",
+    a:"krajské súdy ustanovené osobitným predpisom.", ca:false,
+    b:"správny súd v BA, BB a KE, ak SSP neustanovuje inak.", cb:true },
+  { id:85, q:"Pre určenie miestnej príslušnosti je primárne rozhodné sídlo",
+    a:"žalovaného orgánu verejnej správy.", ca:true,
+    b:"orgánu verejnej správy, ktorý rozhodol v prvom stupni.", cb:false },
+  { id:86, q:"Konanie pred správnym súdom možno začať",
+    a:"ex offo.", ca:false,
+    b:"na návrh.", cb:true },
+  { id:87, q:"Správny súd",
+    a:"prejednáva veci neverejne.", ca:false,
+    b:"z pojednávania nemôže byť verejnosť vylúčená.", cb:false },
+  { id:88, q:"Konanie pred správnym súdom je",
+    a:"zásadne verejné.", ca:true,
+    b:"zásadne ústne.", cb:true },
+  { id:89, q:"Najvyšší správny súd rozhoduje",
+    a:"o všeobecnej správnej žalobe.", ca:false,
+    b:"v osobitných konaniach, v prípadoch stanovených SSP.", cb:true },
+  { id:90, q:"Súdny prieskum rozhodnutí",
+    a:"súdnemu prieskumu podliehajú všetky rozhodnutia orgánov verejnej správy.", ca:false,
+    b:"SSP výslovne stanovuje, aké rozhodnutia správne súdy nepreskúmavajú.", cb:true },
+  { id:91, q:"Aktívne procesne legitimovaným môže byť",
+    a:"akákoľvek FO / PO.", ca:false,
+    b:"aj opomenutý účastník.", cb:true },
+  { id:92, q:"Prokurátor môže",
+    a:"podať žalobu proti nečinnosti.", ca:true,
+    b:"vstúpiť do ktoréhokoľvek konania pred správnym súdom.", cb:false },
+  { id:93, q:"Ak žalobu podala FO / PO, pasívne procesne legitimovaným bude OVS, ktorý rozhodol",
+    a:"o riadnom opravnom prostriedku / vydal rozhodnutie.", ca:false,
+    b:"v poslednom stupni.", cb:true },
+  { id:94, q:"Ak žalobu podáva FO / PO, lehota na jej podanie je podľa SSP dva mesiace od",
+    a:"oznámenia rozhodnutia OVS.", ca:false,
+    b:"od právoplatnosti rozhodnutia OVS.", cb:true },
+  { id:95, q:"V správnej žalobe je potrebné uviesť",
+    a:"označenie druhu žaloby.", ca:false,
+    b:"žalobný návrh.", cb:true },
+  { id:96, q:"Rozhodnutie o správnej žalobe – správny súd ju môže",
+    a:"rozsudkom zamietnuť.", ca:true,
+    b:"vyhovieť jej a napadnuté rozhodnutie rozsudkom zrušiť.", cb:true },
+  { id:98, q:"Podmienkou na nariadenie núteného výkonu správneho rozhodnutia",
+    a:"je aj existencia povinnosti uloženej niektorému z účastníkov konania.", ca:true,
+    b:"je aj predchádzajúce uloženie paričnej lehoty povinnému.", cb:false },
+  { id:99, q:"Podmienkou na nariadenie núteného výkonu správneho rozhodnutia",
+    a:"nie je existencia exekučného titulu.", ca:false,
+    b:"je aj nariadenie núteného výkonu v prekluzívnej dvojročnej lehote.", cb:false },
+  { id:100, q:"Podmienkou na nariadenie núteného výkonu správneho rozhodnutia",
+    a:"je aj existencia povinného subjektu.", ca:true,
+    b:"je aj existencia dôvodov neprípustnosti výkonu rozhodnutia.", cb:false },
+  { id:101, q:"Vykonateľnosť správneho rozhodnutia",
+    a:"je nevyhnutnou podmienkou nariadenia výkonu správneho rozhodnutia.", ca:true,
+    b:"nastáva výlučne vtedy, ak sa proti nemu nemožno odvolať (podať rozklad).", cb:false },
+  { id:102, q:"Materiálnou podmienkou vykonateľnosti správneho rozhodnutia",
+    a:"je aj dodržanie zákonom predpísaných náležitostí na oznámenie rozhodnutia.", ca:false,
+    b:"je aj existencia objektívnej možnosti splniť uloženú povinnosť.", cb:false },
+  { id:103, q:"Vo vzťahu k začiatku výkonu správneho rozhodnutia sa uplatňuje",
+    a:"výlučne zásada dispozitívnosti.", ca:false,
+    b:"zásada dispozitívnosti alebo zásada oficiality.", cb:true },
+  { id:104, q:"Príslušným správnym orgánom na výkon rozhodnutia",
+    a:"je zásadne správny orgán, ktorý vo veci rozhodol v prvom stupni.", ca:true,
+    b:"je zásadne odvolací správny orgán.", cb:false },
+  { id:105, q:"Procesným právom povinného vo fáze výkonu správneho rozhodnutia",
+    a:"je právo byť notifikovaný o začiatku výkonu rozhodnutia.", ca:true,
+    b:"nie je podať návrh na odklad výkonu rozhodnutia zo závažných dôvodov.", cb:false },
+  { id:106, q:"Upustiť od výkonu správneho rozhodnutia",
+    a:"je oprávnený správny orgán len na návrh povinného.", ca:false,
+    b:"je správny orgán oprávnený len z taxatívne vymedzených dôvodov.", cb:false },
+  { id:107, q:"Dôvodom na upustenie od výkonu správneho rozhodnutia",
+    a:"je aj zrušenie exekučného titulu, na základe ktorého začal výkon rozhodnutia.", ca:true,
+    b:"je aj dodatočné splnenie vymáhanej povinnosti.", cb:true },
+  { id:108, q:"Exekučný príkaz",
+    a:"je inštitút, ktorým sa nariaďuje (konkrétny) výkon rozhodnutia.", ca:true,
+    b:"doručuje sa výlučne iba povinnému.", cb:false },
+  { id:109, q:"Proti jednotlivým úkonom a opatreniam spojeným s výkonom správneho rozhodnutia možno podať",
+    a:"odvolanie (rozklad).", ca:false,
+    b:"odpor.", cb:false },
+  { id:110, q:"Povinnosť správneho orgánu použiť pri výkone rozhodnutia iba prostriedky upravené v správnom poriadku je prejavom",
+    a:"zásady legality.", ca:true,
+    b:"zásady proporcionality.", cb:false },
+  { id:111, q:"Medzi spôsoby vymáhania peňažných plnení podľa správneho poriadku patria",
+    a:"zrážky zo mzdy, prikázanie pohľadávky, predaj hnuteľných alebo nehnuteľných vecí.", ca:true,
+    b:"náhradný výkon, ukladanie peňažných pokút, priame vynútenie povinnosti.", cb:false },
+  { id:112, q:"Príkaz na vykonanie zrážok zo mzdy je správny orgán oprávnený doručiť",
+    a:"výlučne tomu, kto vypláca povinnému mzdu.", ca:false,
+    b:"aj tomu, kto vypláca povinnému náhradu za pracovný príjem.", cb:true },
+  { id:113, q:"O spôsobe výkonu správnej exekúcie v podobe predaja hnuteľných alebo nehnuteľných vecí platí, že",
+    a:"je podrobne upravený v správnom poriadku.", ca:false,
+    b:"je naň potrebné primerane použiť ustanovenia Exekučného poriadku.", cb:true },
+  { id:114, q:"Ak vzhľadom na povahu uloženej nepeňažnej povinnosti je ju povinný uskutočniť na náklad a nebezpečenstvo povinného niekto iný",
+    a:"ide o spôsob výkonu exekúcie v podobe prikázania pohľadávky.", ca:false,
+    b:"ide o spôsob výkonu exekúcie v podobe náhradného výkonu.", cb:true },
+  { id:115, q:"Ak náhradný výkon nie je podľa povahy veci možný alebo účelný, vymáha sa splnenie nepeňažnej povinnosti spôsobom",
+    a:"postupného ukladania pokút.", ca:true,
+    b:"priameho vynútenia uloženej povinnosti.", cb:false },
+  { id:116, q:"Výkon správnych rozhodnutí",
+    a:"je obligatórnou fázou správneho konania.", ca:false,
+    b:"je upravený v piatej časti správneho poriadku.", cb:true },
+  { id:117, q:"Výkon správnych rozhodnutí",
+    a:"sa môže uskutočniť výlučne postupom upraveným v správnom poriadku.", ca:false,
+    b:"nie je možné realizovať v súdnej exekúcii podľa Exekučného poriadku.", cb:false },
+  { id:118, q:"Ak žalobu podáva FO / PO, lehota na jej podanie je podľa SSP dva mesiace od",
+    a:"oznámenia rozhodnutia OVS.", ca:false,
+    b:"od právoplatnosti rozhodnutia OVS.", cb:true },
+];
+
+// ─────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────
+let queue        = [];
+let currentIndex = 0;
+let scoreCorrect = 0;
+let scoreWrong   = 0;
+let wrongIds     = [];
+let selectedCount = 0;
+
+// ─────────────────────────────────────────────
+// INTRO
+// ─────────────────────────────────────────────
+function selectCount(btn) {
+  document.querySelectorAll('.count-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedCount = parseInt(btn.dataset.count);
+  const startBtn = document.getElementById('btn-start');
+  startBtn.disabled   = false;
+  startBtn.textContent = `🚀 Spustiť test (${selectedCount} otázok)`;
+}
+
+function beginQuiz() {
+  if (!selectedCount) return;
+  const shuffled = shuffle(ALL_QUESTIONS);
+  const picked   = shuffled.slice(0, selectedCount);
+  startQuiz(picked);
+}
+
+function goHome() {
+  document.getElementById('results-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display    = 'none';
+  document.getElementById('intro-screen').style.display   = 'block';
+  // Reset selection
+  document.querySelectorAll('.count-btn').forEach(b => b.classList.remove('selected'));
+  selectedCount = 0;
+  const startBtn = document.getElementById('btn-start');
+  startBtn.disabled    = true;
+  startBtn.textContent = 'Vybrať počet otázok ↑';
+}
+
+// ─────────────────────────────────────────────
+// QUIZ START
+// ─────────────────────────────────────────────
+function startQuiz(questions) {
+  queue        = questions;
+  currentIndex = 0;
+  scoreCorrect = 0;
+  scoreWrong   = 0;
+  wrongIds     = [];
+
+  document.getElementById('intro-screen').style.display   = 'none';
+  document.getElementById('results-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display    = 'block';
+
+  updatePills();
+  renderQuestion();
+}
+
+function retryAll() {
+  const count = queue.length;
+  const shuffled = shuffle(ALL_QUESTIONS);
+  startQuiz(shuffled.slice(0, count));
+}
+
+function retryWrong() {
+  if (wrongIds.length === 0) return;
+  const wrongQs = shuffle(ALL_QUESTIONS.filter(q => wrongIds.includes(q.id)));
+  startQuiz(wrongQs);
+}
+
+// ─────────────────────────────────────────────
+// RENDER
+// ─────────────────────────────────────────────
+function renderQuestion() {
+  if (currentIndex >= queue.length) { showResults(); return; }
+
+  const q   = queue[currentIndex];
+  const num = currentIndex + 1;
+  const tot = queue.length;
+  const pct = Math.round((num - 1) / tot * 100);
+
+  document.getElementById('progress-text').textContent = `Otázka ${num} / ${tot}`;
+  document.getElementById('progress-bar').style.width  = pct + '%';
+
+  document.getElementById('question-container').innerHTML = `
+    <div class="card" id="card-main">
+      <div class="question-number">Otázka ${num} · #${q.id}</div>
+      <div class="question-text">${q.q}</div>
+      <div class="options">
+        <label class="option-label" id="lbl-a">
+          <input type="checkbox" id="chk-a">
+          <span class="option-letter">a)</span>
+          <span class="option-text">${q.a}</span>
+        </label>
+        <label class="option-label" id="lbl-b">
+          <input type="checkbox" id="chk-b">
+          <span class="option-letter">b)</span>
+          <span class="option-text">${q.b}</span>
+        </label>
+      </div>
+      <div class="feedback" id="feedback"></div>
+      <button class="btn-confirm" id="btn-confirm" onclick="confirmAnswer()">Potvrdiť odpoveď</button>
+    </div>`;
+}
+
+// ─────────────────────────────────────────────
+// CONFIRM
+// ─────────────────────────────────────────────
+function confirmAnswer() {
+  const q    = queue[currentIndex];
+  const chkA = document.getElementById('chk-a').checked;
+  const chkB = document.getElementById('chk-b').checked;
+  const lblA = document.getElementById('lbl-a');
+  const lblB = document.getElementById('lbl-b');
+  const card = document.getElementById('card-main');
+  const fb   = document.getElementById('feedback');
+  const btn  = document.getElementById('btn-confirm');
+
+  document.getElementById('chk-a').disabled = true;
+  document.getElementById('chk-b').disabled = true;
+
+  const isCorrect = (chkA === q.ca) && (chkB === q.cb);
+
+  // Style A
+  if      ( q.ca &&  chkA) lblA.classList.add('correct-answer');
+  else if (!q.ca &&  chkA) lblA.classList.add('wrong-selected');
+  else if ( q.ca && !chkA) lblA.classList.add('missed-answer');
+
+  // Style B
+  if      ( q.cb &&  chkB) lblB.classList.add('correct-answer');
+  else if (!q.cb &&  chkB) lblB.classList.add('wrong-selected');
+  else if ( q.cb && !chkB) lblB.classList.add('missed-answer');
+
+  card.classList.add(isCorrect ? 'answered-correct' : 'answered-wrong');
+  fb.style.display = 'block';
+
+  if (isCorrect) {
+    fb.classList.add('correct');
+    fb.innerHTML = '✅ Správne! Výborne!';
+    scoreCorrect++;
+  } else {
+    fb.classList.add('wrong');
+    const parts = [];
+    if (chkA !== q.ca) parts.push(`<strong>a)</strong> → ${q.ca ? 'PRAVDA' : 'NEPRAVDA'}`);
+    if (chkB !== q.cb) parts.push(`<strong>b)</strong> → ${q.cb ? 'PRAVDA' : 'NEPRAVDA'}`);
+    fb.innerHTML = '❌ Nesprávne! Správne: ' + parts.join(' &nbsp;·&nbsp; ');
+    scoreWrong++;
+    if (!wrongIds.includes(q.id)) wrongIds.push(q.id);
+  }
+
+  updatePills();
+
+  btn.textContent = currentIndex + 1 < queue.length ? 'Ďalšia otázka →' : 'Zobraziť výsledky →';
+  btn.onclick     = nextQuestion;
+}
+
+function nextQuestion() {
+  currentIndex++;
+  renderQuestion();
+}
+
+function updatePills() {
+  document.getElementById('pill-correct').textContent = '✅ ' + scoreCorrect;
+  document.getElementById('pill-wrong').textContent   = '❌ ' + scoreWrong;
+}
+
+// ─────────────────────────────────────────────
+// RESULTS
+// ─────────────────────────────────────────────
+function showResults() {
+  document.getElementById('quiz-screen').style.display    = 'none';
+  document.getElementById('results-screen').style.display = 'block';
+
+  const total = queue.length;
+  const pct   = total > 0 ? Math.round(scoreCorrect / total * 100) : 0;
+
+  // Circle
+  const fillColor = pct >= 75 ? '#4ade80' : pct >= 50 ? '#facc15' : '#f87171';
+  const circle    = document.getElementById('results-circle');
+  circle.style.background = `conic-gradient(${fillColor} 0% ${pct}%, rgba(255,255,255,0.07) ${pct}% 100%)`;
+  circle.style.padding    = '4px';
+  circle.style.borderRadius = '50%';
+
+  const pctEl = document.getElementById('results-pct-val');
+  pctEl.textContent  = pct + '%';
+  pctEl.style.color  = fillColor;
+
+  document.getElementById('r-correct').textContent = scoreCorrect;
+  document.getElementById('r-wrong').textContent   = scoreWrong;
+  document.getElementById('r-total').textContent   = total;
+
+  // Subtitle
+  const subtitles = [
+    [100, '🏆 Perfektný výsledok! Si majster správneho práva!'],
+    [90,  '🌟 Vynikajúci výsledok! Skoro dokonalé!'],
+    [75,  '👍 Dobrý výsledok, ešte trochu tréningu!'],
+    [50,  '📚 Priemerný výsledok – zopakuj si látku.'],
+    [0,   '😓 Nevzdávaj sa – opakuj chybné otázky!'],
+  ];
+  document.getElementById('results-subtitle').textContent =
+    subtitles.find(([min]) => pct >= min)[1];
+
+  // Grade
+  const grades = [
+    [90, 'A – Výborne',      '#4ade80'],
+    [75, 'B – Veľmi dobre',  '#86efac'],
+    [60, 'C – Dobre',        '#fde047'],
+    [50, 'D – Dostatočne',   '#fb923c'],
+    [0,  'FX – Nevyhovel/a', '#f87171'],
+  ];
+  const [, label, color] = grades.find(([min]) => pct >= min);
+  document.getElementById('grade-badge-wrap').innerHTML =
+    `<span class="grade-badge" style="background:${color}22;color:${color};border:1px solid ${color}40">${label}</span>`;
+
+  // Wrong button
+  const btnWrong = document.getElementById('btn-retry-wrong');
+  const wCount   = wrongIds.length;
+  btnWrong.disabled = wCount === 0;
+  document.getElementById('wrong-hint').textContent =
+    wCount === 0
+      ? '🎉 Žiadne chybné otázky!'
+      : `Máš ${wCount} chybných otázok – môžeš ich zopakovať.`;
+}
+
+// ─────────────────────────────────────────────
+// UTILS
+// ─────────────────────────────────────────────
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+</script>
+</body>
+</html>
